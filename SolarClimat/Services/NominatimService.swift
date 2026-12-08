@@ -82,7 +82,7 @@ final class NominatimService {
         var request = URLRequest(url: url)
 
         request.setValue(
-            "SolarClimat/1.0 (https://github.com/YOUR_USERNAME/SolarClimat)",
+            "SolarClimat/1.0 (https://github.com/HaiVu196/SolarClimat)",
             forHTTPHeaderField: "User-Agent"
         )
 
