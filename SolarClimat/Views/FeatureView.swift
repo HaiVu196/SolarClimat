@@ -6,6 +6,7 @@
 //
 
 
+
 import SwiftUI
 
 struct FeatureView: View {
@@ -14,7 +15,17 @@ struct FeatureView: View {
 
     @Environment(AppState.self) private var appState
 
-    @State private var showSearch = false
+    @State private var activeSheet: Sheet?
+
+    private enum Sheet: String, Identifiable {
+
+        case search
+        case map
+        case favorites
+        case favoriteName
+
+        var id: String { rawValue }
+    }
 
     var body: some View {
 
@@ -23,8 +34,9 @@ struct FeatureView: View {
             VStack(spacing: 20) {
 
                 Button {
-                    showSearch = true
+                    activeSheet = .search
                 } label: {
+
                     HStack {
 
                         Image(systemName: "mappin.circle.fill")
@@ -40,22 +52,34 @@ struct FeatureView: View {
                     }
                     .padding()
                     .background(
-                        Color.black.opacity(0.1),
+                        Color.green.opacity(0.1),
                         in: RoundedRectangle(cornerRadius: 12)
                     )
                 }
 
+                Button {
+                    activeSheet = .map
+                } label: {
+                    Label(
+                        "Choisir sur la carte",
+                        systemImage: "map"
+                    )
+                    .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+
                 if let place = appState.selectedPlace {
 
                     GroupBox("Coordonnées GPS") {
+
                         VStack(alignment: .leading, spacing: 10) {
 
                             Text(place.displayName)
                                 .font(.headline)
 
-                            Text("Latitude : \(place.latitude)")
+                            Text("Latitude : \(place.latitude, specifier: "%.4f")")
 
-                            Text("Longitude : \(place.longitude)")
+                            Text("Longitude : \(place.longitude, specifier: "%.4f")")
                         }
                         .frame(
                             maxWidth: .infinity,
@@ -78,8 +102,97 @@ struct FeatureView: View {
             }
             .padding()
             .navigationTitle(title)
-            .sheet(isPresented: $showSearch) {
-                PlaceSearchView()
+            .toolbar {
+
+                ToolbarItem(placement: .topBarLeading) {
+
+                    Menu {
+
+                        Button {
+                            activeSheet = .favorites
+                        } label: {
+                            Label("Favoris", systemImage: "star")
+                        }
+
+                        Button {
+                            activeSheet = .search
+                        } label: {
+                            Label(
+                                "Rechercher un lieu",
+                                systemImage: "magnifyingglass"
+                            )
+                        }
+
+                        Button {
+                            activeSheet = .map
+                        } label: {
+                            Label("Carte", systemImage: "map")
+                        }
+
+                    } label: {
+                        Image(systemName: "line.3.horizontal")
+                    }
+                }
+
+                ToolbarItem(placement: .topBarTrailing) {
+
+                    if let place = appState.selectedPlace {
+
+                        Button {
+
+                            if appState.isFavorite(place) {
+
+                                appState.removeFavorite(place)
+
+                            } else {
+
+                                activeSheet = .favoriteName
+                            }
+
+                        } label: {
+
+                            Image(
+                                systemName:
+                                    appState.isFavorite(place)
+                                    ? "star.fill"
+                                    : "star"
+                            )
+                            .foregroundStyle(
+                                appState.isFavorite(place)
+                                ? Color.yellow
+                                : Color.green
+                            )
+                        }
+                        .accessibilityLabel("Favori")
+                    }
+                }
+            }
+            
+            .sheet(item: $activeSheet) { sheet in
+
+                switch sheet {
+
+                case .search:
+
+                    PlaceSearchView()
+
+                case .map:
+
+                    MapPickerView(
+                        initialPlace: appState.selectedPlace
+                    )
+
+                case .favorites:
+
+                    FavoritesView()
+
+                case .favoriteName:
+
+                    if let place = appState.selectedPlace {
+
+                        FavoriteNameView(place: place)
+                    }
+                }
             }
         }
     }
@@ -89,3 +202,4 @@ struct FeatureView: View {
     FeatureView(title: "Climat")
         .environment(AppState())
 }
+

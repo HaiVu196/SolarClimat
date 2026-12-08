@@ -13,6 +13,13 @@ import Observation
 @Observable
 final class AppState {
     var selectedPlace: Place?
+    private(set) var favorites: [Place] = []
+
+    private let favoritesKey = "favoritePlaces"
+
+    init() {
+        loadFavorites()
+    }
 
     func selectPlace(_ place: Place) {
         selectedPlace = place
@@ -20,5 +27,113 @@ final class AppState {
 
     func clearPlace() {
         selectedPlace = nil
+    }
+    // MARK: - Favorites
+
+    func isFavorite(_ place: Place) -> Bool {
+        favorites.contains {
+            isSamePlace($0, place)
+        }
+    }
+
+    func addFavorite(_ place: Place) {
+        guard !isFavorite(place) else { return }
+
+        favorites.append(place)
+        saveFavorites()
+    }
+
+    func removeFavorite(_ place: Place) {
+        favorites.removeAll {
+            isSamePlace($0, place)
+        }
+
+        saveFavorites()
+    }
+    
+    
+    func saveNamedFavorite(
+        _ place: Place,
+        name: String,
+        displayName: String
+    ) {
+
+        let cleanedName = name.trimmingCharacters(
+            in: .whitespacesAndNewlines
+        )
+
+        guard !cleanedName.isEmpty else { return }
+
+        let existingIndex = favorites.firstIndex {
+            isSamePlace($0, place)
+        }
+
+        let updatedPlace = Place(
+            id: existingIndex.map { favorites[$0].id } ?? place.id,
+            name: cleanedName,
+            displayName: displayName,
+            latitude: place.latitude,
+            longitude: place.longitude
+        )
+
+        if let existingIndex {
+
+            favorites[existingIndex] = updatedPlace
+
+        } else {
+
+            favorites.append(updatedPlace)
+        }
+
+        if let selectedPlace,
+           isSamePlace(selectedPlace, place) {
+
+            self.selectedPlace = updatedPlace
+        }
+
+        saveFavorites()
+    }
+
+
+    func toggleFavorite(_ place: Place) {
+        if isFavorite(place) {
+            removeFavorite(place)
+        } else {
+            addFavorite(place)
+        }
+    }
+
+    private func isSamePlace(
+        _ first: Place,
+        _ second: Place
+    ) -> Bool {
+        abs(first.latitude - second.latitude) < 0.00001
+        && abs(first.longitude - second.longitude) < 0.00001
+    }
+
+    // MARK: - Persistence
+
+    private func saveFavorites() {
+        if let data = try? JSONEncoder().encode(favorites) {
+            UserDefaults.standard.set(
+                data,
+                forKey: favoritesKey
+            )
+        }
+    }
+
+    private func loadFavorites() {
+        guard let data = UserDefaults.standard.data(
+            forKey: favoritesKey
+        ) else {
+            return
+        }
+
+        favorites = (
+            try? JSONDecoder().decode(
+                [Place].self,
+                from: data
+            )
+        ) ?? []
     }
 }
