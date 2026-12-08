@@ -26,7 +26,7 @@ struct FeatureView: View {
 
         var id: String { rawValue }
     }
-
+        
     var body: some View {
 
         NavigationStack {
@@ -37,26 +37,26 @@ struct FeatureView: View {
                     activeSheet = .search
                 } label: {
 
-                    HStack {
+                    HStack(spacing: 12) {
 
-                        Image(systemName: "mappin.circle.fill")
+                        Image(systemName: "magnifyingglass")
+                            .font(.title3)
 
-                        Text(
-                            appState.selectedPlace?.name
-                            ?? "Choisir un lieu"
-                        )
+                        Text("Rechercher un lieu")
+                            .font(.headline)
 
                         Spacer()
 
-                        Image(systemName: "chevron.down")
+                        Image(systemName: "keyboard")
+                            .font(.title3)
                     }
+                    .foregroundStyle(.green)
                     .padding()
                     .background(
                         Color.green.opacity(0.1),
                         in: RoundedRectangle(cornerRadius: 12)
                     )
                 }
-
                 Button {
                     activeSheet = .map
                 } label: {
@@ -67,7 +67,7 @@ struct FeatureView: View {
                     .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
-
+                
                 if let place = appState.selectedPlace {
 
                     GroupBox("Coordonnées GPS") {
@@ -173,8 +173,8 @@ struct FeatureView: View {
                 switch sheet {
 
                 case .search:
-
-                    PlaceSearchView()
+                    
+                    PlaceSearchFlowView()
 
                 case .map:
 

@@ -9,13 +9,12 @@
 import SwiftUI
 
 struct PlaceSearchView: View {
-
-    @Environment(AppState.self) private var appState
+    
+    let onSelect: (Place) -> Void
     @Environment(\.dismiss) private var dismiss
-
-    @State private var viewModel = PlaceSearchViewModel()
+    @Environment(AppState.self) private var appState
+    @Bindable var viewModel: PlaceSearchViewModel
     @FocusState private var isSearchFocused: Bool
-
     var body: some View {
 
         NavigationStack {
@@ -72,13 +71,21 @@ struct PlaceSearchView: View {
         switch viewModel.state {
 
         case .idle:
-            ContentUnavailableView(
-                "Rechercher un lieu",
-                systemImage: "magnifyingglass",
-                description: Text(
-                    "Saisissez une ville, une adresse ou un pays."
+
+            if appState.recentPlaces.isEmpty {
+
+                ContentUnavailableView(
+                    "Rechercher un lieu",
+                    systemImage: "magnifyingglass",
+                    description: Text(
+                        "Saisissez une ville, une adresse ou un pays."
+                    )
                 )
-            )
+
+            } else {
+
+                recentSearchesView
+            }
 
         case .loading:
             ProgressView("Recherche en cours...")
@@ -93,8 +100,7 @@ struct PlaceSearchView: View {
                 List(places) { place in
 
                     Button {
-                        appState.selectPlace(place)
-                        dismiss()
+                        onSelect(place)
                     } label: {
                         VStack(alignment: .leading, spacing: 5) {
 
@@ -128,6 +134,67 @@ struct PlaceSearchView: View {
             }
         }
     }
+    
+    private var recentSearchesView: some View {
+
+        List {
+
+            Section {
+
+                ForEach(appState.recentPlaces) { place in
+
+                    Button {
+                        onSelect(place)
+                    } label: {
+
+                        HStack(spacing: 12) {
+
+                            Image(systemName: "clock.arrow.circlepath")
+                                .foregroundStyle(.secondary)
+
+                            VStack(alignment: .leading, spacing: 5) {
+
+                                Text(place.name)
+                                    .font(.headline)
+                                    .foregroundStyle(.primary)
+
+                                Text(place.displayName)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(2)
+                            }
+
+                            Spacer()
+
+                            Image(systemName: "chevron.right")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+
+            } header: {
+
+                HStack {
+
+                    Text("Recherches récentes")
+
+                    Spacer()
+
+                    Button("Effacer") {
+
+                        withAnimation {
+                            appState.clearRecentPlaces()
+                        }
+                    }
+                    .font(.caption)
+                    .textCase(nil)
+                }
+            }
+        }
+        .listStyle(.insetGrouped)
+    }
+
 
     private func startSearch() {
         isSearchFocused = false
@@ -139,6 +206,11 @@ struct PlaceSearchView: View {
 }
 
 #Preview {
-    PlaceSearchView()
-        .environment(AppState())
+    PlaceSearchView(
+        onSelect: { place in
+            print(place.name)
+        },
+        viewModel: PlaceSearchViewModel()
+    )
+    .environment(AppState())
 }

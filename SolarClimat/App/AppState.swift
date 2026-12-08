@@ -14,11 +14,14 @@ import Observation
 final class AppState {
     var selectedPlace: Place?
     private(set) var favorites: [Place] = []
+    private(set) var recentPlaces: [Place] = []
 
+    private let recentPlacesKey = "recentPlaces"
     private let favoritesKey = "favoritePlaces"
 
     init() {
         loadFavorites()
+        loadRecentPlaces()
     }
 
     func selectPlace(_ place: Place) {
@@ -28,6 +31,60 @@ final class AppState {
     func clearPlace() {
         selectedPlace = nil
     }
+    
+    // MARK: - Recherches récentes
+
+    func addRecentPlace(_ place: Place) {
+
+        recentPlaces.removeAll {
+            isSamePlace($0, place)
+        }
+
+        recentPlaces.insert(place, at: 0)
+
+        recentPlaces = Array(
+            recentPlaces.prefix(3)
+        )
+
+        saveRecentPlaces()
+    }
+
+    func clearRecentPlaces() {
+
+        recentPlaces.removeAll()
+
+        saveRecentPlaces()
+    }
+
+    private func saveRecentPlaces() {
+
+        if let data = try? JSONEncoder().encode(recentPlaces) {
+
+            UserDefaults.standard.set(
+                data,
+                forKey: recentPlacesKey
+            )
+        }
+    }
+
+    private func loadRecentPlaces() {
+
+        guard let data = UserDefaults.standard.data(
+            forKey: recentPlacesKey
+        ) else {
+            return
+        }
+
+        let places = (
+            try? JSONDecoder().decode(
+                [Place].self,
+                from: data
+            )
+        ) ?? []
+
+        recentPlaces = Array(places.prefix(3))
+    }
+
     // MARK: - Favorites
 
     func isFavorite(_ place: Place) -> Bool {
@@ -136,4 +193,5 @@ final class AppState {
             )
         ) ?? []
     }
+    
 }

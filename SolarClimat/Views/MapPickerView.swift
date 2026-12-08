@@ -11,16 +11,28 @@ import MapKit
 import UIKit
 
 struct MapPickerView: View {
-
+    let onBack: (() -> Void)?
     @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
 
     @State private var draftPlace: Place?
+    
+    @State private var locationViewModel = LocationViewModel()
 
-    init(initialPlace: Place? = nil) {
+    @State private var gpsCenter: Place?
+
+    @Environment(\.openURL) private var openURL
+
+    init(
+        initialPlace: Place? = nil,
+        onBack: (() -> Void)? = nil
+    ) {
+
+        self.onBack = onBack
+
         _draftPlace = State(initialValue: initialPlace)
     }
-
+    
     var body: some View {
 
         NavigationStack {
@@ -34,7 +46,8 @@ struct MapPickerView: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
 
-                LongPressMap(place: draftPlace) { coordinate in
+                LongPressMap(place: draftPlace,gpsCenter: gpsCenter
+                ) { coordinate in
 
                     draftPlace = Place(
                         name: "Point sélectionné",
@@ -44,12 +57,62 @@ struct MapPickerView: View {
                     )
                 }
                 .clipShape(RoundedRectangle(cornerRadius: 16))
+                
+                
+                Button {
+                    locationViewModel.requestPosition()
+                } label: {
+
+                    HStack {
+
+                        if locationViewModel.isLoading {
+                            ProgressView()
+                        } else {
+                            Image(systemName: "location.fill")
+                        }
+
+                        Text(
+                            locationViewModel.isLoading
+                            ? "Localisation en cours..."
+                            : "Ma position actuelle"
+                        )
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .disabled(locationViewModel.isLoading)
+
+                if let error = locationViewModel.errorMessage {
+
+                    Text(error)
+                        .font(.caption)
+                        .foregroundStyle(.red)
+
+                    if locationViewModel.permissionDenied {
+
+                        Button("Ouvrir les Réglages") {
+
+                            if let url = URL(
+                                string: UIApplication.openSettingsURLString
+                            ) {
+                                openURL(url)
+                            }
+                        }
+                    }
+                }
+
 
                 if let place = draftPlace {
 
                     GroupBox("Coordonnées GPS") {
 
                         VStack(alignment: .leading, spacing: 8) {
+                            Text(place.name)
+                                .font(.headline)
+
+                            Text(place.displayName)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
 
                             Text("Latitude : \(place.latitude, specifier: "%.4f")")
 
@@ -80,13 +143,42 @@ struct MapPickerView: View {
             .padding()
             .navigationTitle("Carte")
             .navigationBarTitleDisplayMode(.inline)
+            .onChange(of: locationViewModel.place) { _, newPlace in
+
+                if let newPlace {
+
+                    draftPlace = newPlace
+                    gpsCenter = newPlace
+                }
+            }
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
+
+                if let onBack {
+
+                    ToolbarItem(placement: .topBarLeading) {
+
+                        Button {
+
+                            onBack()
+
+                        } label: {
+
+                            Label(
+                                "Retour",
+                                systemImage: "chevron.left"
+                            )
+                        }
+                    }
+                }
+
+                ToolbarItem(placement: .topBarTrailing) {
+
                     Button("Fermer") {
                         dismiss()
                     }
                 }
             }
+
         }
     }
 }
@@ -96,8 +188,9 @@ struct MapPickerView: View {
 private struct LongPressMap: UIViewRepresentable {
 
     let place: Place?
-
+    let gpsCenter: Place?
     let onSelect: (CLLocationCoordinate2D) -> Void
+    
 
     func makeUIView(context: Context) -> MKMapView {
 
@@ -128,12 +221,15 @@ private struct LongPressMap: UIViewRepresentable {
         return map
     }
 
+    
     func updateUIView(
         _ map: MKMapView,
         context: Context
     ) {
 
         context.coordinator.onSelect = onSelect
+
+        // MARK: - Annotation
 
         map.removeAnnotations(map.annotations)
 
@@ -150,7 +246,29 @@ private struct LongPressMap: UIViewRepresentable {
 
             map.addAnnotation(annotation)
         }
+
+        // MARK: - Recentrage GPS
+
+        if let gpsCenter,
+           context.coordinator.lastGPSCenterID != gpsCenter.id {
+
+            context.coordinator.lastGPSCenterID = gpsCenter.id
+
+            let coordinate = CLLocationCoordinate2D(
+                latitude: gpsCenter.latitude,
+                longitude: gpsCenter.longitude
+            )
+
+            let region = MKCoordinateRegion(
+                center: coordinate,
+                latitudinalMeters: 5000,
+                longitudinalMeters: 5000
+            )
+
+            map.setRegion(region, animated: true)
+        }
     }
+
 
     func makeCoordinator() -> Coordinator {
         Coordinator(onSelect: onSelect)
@@ -158,6 +276,7 @@ private struct LongPressMap: UIViewRepresentable {
 
     @MainActor
     final class Coordinator: NSObject {
+        var lastGPSCenterID: UUID?
 
         var onSelect: (CLLocationCoordinate2D) -> Void
 
