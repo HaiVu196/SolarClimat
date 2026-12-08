@@ -6,35 +6,52 @@
 //
 
 
+
 import SwiftUI
 
 struct ContentView: View {
+
     var body: some View {
+
         TabView {
-            Text("Réchauffement climatique")
+
+            FeatureView(title: "Climat")
                 .tabItem {
-                    Label("Climat", systemImage: "thermometer")
+                    Label(
+                        "Climat",
+                        systemImage: "thermometer"
+                    )
                 }
 
-            Text("Production solaire")
+            FeatureView(title: "Solaire")
                 .tabItem {
-                    Label("Solaire", systemImage: "sun.max.fill")
+                    Label(
+                        "Solaire",
+                        systemImage: "sun.max.fill"
+                    )
                 }
 
-            Text("Rentabilité solaire")
+            FeatureView(title: "Rentabilité")
                 .tabItem {
-                    Label("Rentabilité", systemImage: "chart.line.uptrend.xyaxis")
+                    Label(
+                        "Rentabilité",
+                        systemImage: "chart.line.uptrend.xyaxis"
+                    )
                 }
 
-            Text("Détection des incendies")
+            FeatureView(title: "Incendies")
                 .tabItem {
-                    Label("Incendies", systemImage: "flame.fill")
+                    Label(
+                        "Incendies",
+                        systemImage: "flame.fill"
+                    )
                 }
         }
-        .tint(.purple)
+        .tint(.green)
     }
 }
 
 #Preview {
     ContentView()
+        .environment(AppState())
 }
