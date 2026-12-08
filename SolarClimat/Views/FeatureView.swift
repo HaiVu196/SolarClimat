@@ -30,77 +30,82 @@ struct FeatureView: View {
     var body: some View {
 
         NavigationStack {
+            
+            ScrollView {
 
-            VStack(spacing: 20) {
-
-                Button {
-                    activeSheet = .search
-                } label: {
-
-                    HStack(spacing: 12) {
-
-                        Image(systemName: "magnifyingglass")
-                            .font(.title3)
-
-                        Text("Rechercher un lieu")
-                            .font(.headline)
-
-                        Spacer()
-
-                        Image(systemName: "keyboard")
-                            .font(.title3)
-                    }
-                    .foregroundStyle(.green)
-                    .padding()
-                    .background(
-                        Color.green.opacity(0.1),
-                        in: RoundedRectangle(cornerRadius: 12)
-                    )
-                }
-                Button {
-                    activeSheet = .map
-                } label: {
-                    Label(
-                        "Choisir sur la carte",
-                        systemImage: "map"
-                    )
-                    .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.bordered)
-                
-                if let place = appState.selectedPlace {
-
-                    GroupBox("Coordonnées GPS") {
-
-                        VStack(alignment: .leading, spacing: 10) {
-
-                            Text(place.displayName)
+                VStack(spacing: 20) {
+                    
+                    Button {
+                        activeSheet = .search
+                    } label: {
+                        
+                        HStack(spacing: 12) {
+                            
+                            Image(systemName: "magnifyingglass")
+                                .font(.title3)
+                            
+                            Text("Rechercher un lieu")
                                 .font(.headline)
-
-                            Text("Latitude : \(place.latitude, specifier: "%.4f")")
-
-                            Text("Longitude : \(place.longitude, specifier: "%.4f")")
+                            
+                            Spacer()
+                            
+                            Image(systemName: "keyboard")
+                                .font(.title3)
                         }
-                        .frame(
-                            maxWidth: .infinity,
-                            alignment: .leading
+                        .foregroundStyle(.green)
+                        .padding()
+                        .background(
+                            Color.green.opacity(0.1),
+                            in: RoundedRectangle(cornerRadius: 12)
                         )
                     }
-
-                    Spacer()
-
-                } else {
-
-                    ContentUnavailableView(
-                        "Aucun lieu sélectionné",
-                        systemImage: "map",
-                        description: Text(
-                            "Choisissez un lieu pour afficher les données."
+                    Button {
+                        activeSheet = .map
+                    } label: {
+                        Label(
+                            "Choisir sur la carte",
+                            systemImage: "map"
                         )
-                    )
+                        .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    
+                    if let place = appState.selectedPlace {
+                        
+                        GroupBox("Coordonnées GPS") {
+                            
+                            VStack(alignment: .leading, spacing: 10) {
+                                
+                                Text(place.displayName)
+                                    .font(.headline)
+                                
+                                Text("Latitude : \(place.latitude, specifier: "%.4f")")
+                                
+                                Text("Longitude : \(place.longitude, specifier: "%.4f")")
+                            }
+                            .frame(
+                                maxWidth: .infinity,
+                                alignment: .leading
+                            )
+                        }
+                        
+                        Spacer()
+                        
+                    } else {
+                        
+                        ContentUnavailableView(
+                            "Aucun lieu sélectionné",
+                            systemImage: "map",
+                            description: Text(
+                                "Choisissez un lieu pour afficher les données."
+                            )
+                        )
+                    }
                 }
-            }
+            .frame(maxWidth: 700)
             .padding()
+            .frame(maxWidth: .infinity)
+            }
             .navigationTitle(title)
             .toolbar {
 
