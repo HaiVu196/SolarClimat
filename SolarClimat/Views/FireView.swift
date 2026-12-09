@@ -266,22 +266,51 @@ struct FireView: View {
 
                     searchSummary(analysis)
 
+                    confidenceFilterSection
+
                     statisticsSection(
                         analysis.statistics
                     )
 
                     if analysis.statistics.totalDetections == 0 {
 
-                        ContentUnavailableView(
+                        if viewModel.originalDetectionCount == 0 {
 
-                            "Aucune détection thermique",
+                            ContentUnavailableView(
 
-                            systemImage: "map",
+                                "Aucune détection thermique",
 
-                            description: Text(
-                                "Aucune détection enregistrée dans les données reçues pour cette zone et cette période."
+                                systemImage: "map",
+
+                                description: Text(
+                                    "Aucune détection enregistrée dans les données reçues pour cette zone et cette période."
+                                )
                             )
-                        )
+
+                        } else {
+
+                            ContentUnavailableView {
+
+                                Label(
+                                    "Aucune détection retenue",
+                                    systemImage: "line.3.horizontal.decrease.circle"
+                                )
+
+                            } description: {
+
+                                Text(
+                                    "Aucune détection ne correspond aux niveaux de confiance sélectionnés."
+                                )
+
+                            } actions: {
+
+                                Button("Réinitialiser les filtres") {
+
+                                    viewModel.selectAllConfidenceLevels()
+                                }
+                                .buttonStyle(.bordered)
+                            }
+                        }
                     }
 
                     FireMapView(
@@ -546,7 +575,7 @@ struct FireView: View {
         _ statistics: FireStatistics
     ) -> some View {
 
-        GroupBox("Niveaux de confiance") {
+        GroupBox("Niveaux de confiance retenus") {
 
             VStack(alignment: .leading, spacing: 18) {
 
@@ -711,4 +740,120 @@ struct FireView: View {
             .padding(.vertical, 8)
         }
     }
+    
+    // MARK: - Filtres de confiance
+
+    private var confidenceFilterSection: some View {
+
+        GroupBox("Filtrer par niveau de confiance") {
+
+            VStack(alignment: .leading, spacing: 15) {
+
+                ForEach(
+                    FireConfidence.allCases,
+                    id: \.self
+                ) { level in
+
+                    Toggle(
+
+                        isOn: Binding(
+
+                            get: {
+
+                                viewModel.isConfidenceSelected(
+                                    level
+                                )
+                            },
+
+                            set: { value in
+
+                                viewModel.setConfidence(
+
+                                    level,
+
+                                    isIncluded: value
+                                )
+                            }
+                        )
+
+                    ) {
+
+                        HStack {
+
+                            Circle()
+                                .fill(confidenceColor(level))
+                                .frame(
+                                    width: 10,
+                                    height: 10
+                                )
+
+                            Text(level.rawValue)
+
+                            Spacer()
+
+                            Text(
+                                "\(viewModel.originalCount(for: level))"
+                            )
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                        }
+                    }
+                    .tint(.green)
+                }
+
+                Divider()
+
+                ViewThatFits(in: .horizontal) {
+
+                    HStack {
+
+                        selectAllButton
+
+                        deselectAllButton
+                    }
+
+                    VStack(spacing: 10) {
+
+                        selectAllButton
+
+                        deselectAllButton
+                    }
+                }
+
+                Text(
+                    "\(viewModel.filteredDetectionCount) détections retenues sur \(viewModel.originalDetectionCount)."
+                )
+                .font(.subheadline)
+                .bold()
+
+                Text(
+                    "Les filtres sont appliqués sans nouvelle requête NASA FIRMS."
+                )
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            }
+            .padding(.vertical, 8)
+        }
+    }
+
+    private var selectAllButton: some View {
+
+        Button("Tout sélectionner") {
+
+            viewModel.selectAllConfidenceLevels()
+        }
+        .buttonStyle(.bordered)
+        .frame(maxWidth: .infinity)
+    }
+
+    private var deselectAllButton: some View {
+
+        Button("Tout désélectionner") {
+
+            viewModel.deselectAllConfidenceLevels()
+        }
+        .buttonStyle(.bordered)
+        .frame(maxWidth: .infinity)
+    }
+
 }

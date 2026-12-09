@@ -203,22 +203,7 @@ struct FireCalculator {
         _ value: String
     ) -> FireConfidence {
 
-        switch value
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-            .lowercased() {
-
-        case "l":
-            return .low
-
-        case "n":
-            return .nominal
-
-        case "h":
-            return .high
-
-        default:
-            return .unknown
-        }
+        FireConfidence(code: value)
     }
 }
 extension FireCalculator {
@@ -269,5 +254,22 @@ extension FireCalculator {
         }
 
         return sample
+    }
+}
+extension FireCalculator {
+
+    static func filterDetections(
+        _ detections: [FireDetection],
+        confidenceLevels: Set<FireConfidence>
+    ) -> [FireDetection] {
+
+        detections.filter { detection in
+
+            confidenceLevels.contains(
+                FireConfidence(
+                    code: detection.confidence
+                )
+            )
+        }
     }
 }

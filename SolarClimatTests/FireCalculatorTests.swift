@@ -309,7 +309,14 @@ final class FireCalculatorTests: XCTestCase {
 
         let detections = try sampleDetections()
 
-        let statistics = try calculateSample()
+        let statistics = try FireCalculator.calculate(
+
+            detections: detections,
+
+            startDate: date("2026-07-01"),
+
+            endDate: date("2026-07-05")
+        )
 
         let strongest = try XCTUnwrap(
             statistics.strongestDetection
@@ -352,4 +359,133 @@ final class FireCalculatorTests: XCTestCase {
             detections.count
         )
     }
+    
+    // MARK: - Filtres de confiance
+
+    func testFilterHighConfidence() throws {
+
+        let detections = try sampleDetections()
+
+        let filtered = FireCalculator.filterDetections(
+
+            detections,
+
+            confidenceLevels: [.high]
+        )
+
+        XCTAssertEqual(filtered.count, 2)
+
+        XCTAssertTrue(
+
+            filtered.allSatisfy {
+                $0.confidence == "h"
+            }
+        )
+    }
+
+    func testFilterMultipleConfidenceLevels() throws {
+
+        let detections = try sampleDetections()
+
+        let filtered = FireCalculator.filterDetections(
+
+            detections,
+
+            confidenceLevels: [.nominal, .high]
+        )
+
+        XCTAssertEqual(filtered.count, 5)
+    }
+
+    func testFilterAllConfidenceLevels() throws {
+
+        let detections = try sampleDetections()
+
+        let filtered = FireCalculator.filterDetections(
+
+            detections,
+
+            confidenceLevels:
+                Set(FireConfidence.allCases)
+        )
+
+        XCTAssertEqual(filtered, detections)
+    }
+
+    func testFilterNoConfidenceLevels() throws {
+
+        let detections = try sampleDetections()
+
+        let filtered = FireCalculator.filterDetections(
+
+            detections,
+
+            confidenceLevels: []
+        )
+
+        XCTAssertTrue(filtered.isEmpty)
+    }
+
+    func testFilteredStatistics() throws {
+
+        let detections = try sampleDetections()
+
+        let filtered = FireCalculator.filterDetections(
+
+            detections,
+
+            confidenceLevels: [.high]
+        )
+
+        let statistics = try FireCalculator.calculate(
+
+            detections: filtered,
+
+            startDate: date("2026-07-01"),
+
+            endDate: date("2026-07-05")
+        )
+
+        XCTAssertEqual(statistics.totalDetections, 2)
+
+        XCTAssertEqual(statistics.activeDays, 1)
+
+        XCTAssertEqual(
+
+            statistics.dailyCounts.map(\.count),
+
+            [0, 0, 0, 2, 0]
+        )
+
+        XCTAssertEqual(
+
+            try XCTUnwrap(statistics.maximumFRP),
+
+            54.2,
+
+            accuracy: 0.001
+        )
+    }
+
+    func testUnknownConfidence() throws {
+
+        let detection = try makeDetection(
+
+            day: "2026-07-01",
+
+            frp: 10,
+
+            confidence: "?"
+        )
+
+        let filtered = FireCalculator.filterDetections(
+
+            [detection],
+
+            confidenceLevels: [.unknown]
+        )
+
+        XCTAssertEqual(filtered.count, 1)
+    }
+
 }

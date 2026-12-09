@@ -19,7 +19,7 @@ struct DailyFireCount: Identifiable {
     }
 }
 
-enum FireConfidence: String, CaseIterable {
+enum FireConfidence: String, CaseIterable, Hashable {
 
     case low = "Faible"
 
@@ -28,6 +28,26 @@ enum FireConfidence: String, CaseIterable {
     case high = "Élevée"
 
     case unknown = "Inconnue"
+
+    init(code: String) {
+
+        switch code
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .lowercased() {
+
+        case "l":
+            self = .low
+
+        case "n":
+            self = .nominal
+
+        case "h":
+            self = .high
+
+        default:
+            self = .unknown
+        }
+    }
 }
 
 struct FireConfidenceCount: Identifiable {

@@ -101,7 +101,13 @@ struct FireMapView: View {
                         } label: {
 
                             Circle()
-                                .fill(Color.red)
+                                .fill(
+                                    confidenceColor(
+                                        FireConfidence(
+                                            code: detection.confidence
+                                        )
+                                    )
+                                )
                                 .frame(width: 12, height: 12)
                                 .overlay {
 
@@ -187,20 +193,33 @@ struct FireMapView: View {
             .foregroundStyle(.blue)
 
             Label(
-                "Détection thermique",
-                systemImage: "circle.fill"
-            )
-            .foregroundStyle(.red)
-
-            Label(
                 "Zone de recherche",
                 systemImage: "rectangle.dashed"
             )
             .foregroundStyle(.green)
+
+            Divider()
+
+            Text("Confiance des détections")
+                .font(.caption.bold())
+
+            ForEach(
+                FireConfidence.allCases,
+                id: \.self
+            ) { level in
+
+                HStack(spacing: 8) {
+
+                    Circle()
+                        .fill(confidenceColor(level))
+                        .frame(width: 10, height: 10)
+
+                    Text(level.rawValue)
+                }
+            }
         }
         .font(.caption)
     }
-
     // MARK: - Rectangle géographique
 
     private func corners(
@@ -389,5 +408,24 @@ struct FireMapView: View {
             }
         }
         .presentationDetents([.medium, .large])
+    }
+    private func confidenceColor(
+        _ level: FireConfidence
+    ) -> Color {
+
+        switch level {
+
+        case .low:
+            return .yellow
+
+        case .nominal:
+            return .orange
+
+        case .high:
+            return .red
+
+        case .unknown:
+            return .gray
+        }
     }
 }
