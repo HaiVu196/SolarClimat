@@ -37,85 +37,115 @@ struct FeatureView<FeatureContent: View>: View {
         var id: String { rawValue }
     }
         
+    
     var body: some View {
 
         NavigationStack {
-            
-            ScrollView {
+
+            AdaptiveFeatureLayout {
+
+                // MARK: - Sélection du lieu
 
                 VStack(spacing: 20) {
-                    
+
                     Button {
+
                         activeSheet = .search
+
                     } label: {
-                        
+
                         HStack(spacing: 12) {
-                            
+
                             Image(systemName: "magnifyingglass")
                                 .font(.title3)
-                            
+
                             Text("Rechercher un lieu")
                                 .font(.headline)
-                            
+
                             Spacer()
-                            
+
                             Image(systemName: "keyboard")
                                 .font(.title3)
                         }
                         .foregroundStyle(.green)
                         .padding()
                         .background(
+
                             Color.green.opacity(0.1),
-                            in: RoundedRectangle(cornerRadius: 12)
+
+                            in: RoundedRectangle(
+                                cornerRadius: 12
+                            )
                         )
                     }
+
                     Button {
+
                         activeSheet = .map
+
                     } label: {
+
                         Label(
+
                             "Choisir sur la carte",
+
                             systemImage: "map"
                         )
                         .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.bordered)
-                    
+
                     if let place = appState.selectedPlace {
-                        
+
                         GroupBox("Coordonnées GPS") {
-                            
-                            VStack(alignment: .leading, spacing: 10) {
-                                
+
+                            VStack(
+                                alignment: .leading,
+                                spacing: 10
+                            ) {
+
                                 Text(place.displayName)
                                     .font(.headline)
-                                
-                                Text("Latitude : \(place.latitude, specifier: "%.4f")")
-                                
-                                Text("Longitude : \(place.longitude, specifier: "%.4f")")
+
+                                Text(
+                                    "Latitude : \(place.latitude, specifier: "%.4f")"
+                                )
+
+                                Text(
+                                    "Longitude : \(place.longitude, specifier: "%.4f")"
+                                )
                             }
                             .frame(
                                 maxWidth: .infinity,
                                 alignment: .leading
                             )
                         }
-                        
-                        Spacer()
-                        featureContent(place)
-
-                    } else {
-                        
-                        ContentUnavailableView(
-                            "Aucun lieu sélectionné",
-                            systemImage: "map",
-                            description: Text(
-                                "Choisissez un lieu pour afficher les données."
-                            )
-                        )
                     }
                 }
-            .frame(maxWidth: 700)
-            .padding()
-            .frame(maxWidth: .infinity)
+
+            } content: {
+
+                // MARK: - Contenu de la fonctionnalité
+
+                if let place = appState.selectedPlace {
+
+                    featureContent(place)
+
+                } else {
+
+                    ContentUnavailableView(
+
+                        "Aucun lieu sélectionné",
+
+                        systemImage: "map",
+
+                        description: Text(
+
+                            "Choisissez un lieu pour afficher les données."
+                        )
+                    )
+                    .padding(.vertical, 30)
+                }
             }
             .navigationTitle(title)
             .toolbar {
