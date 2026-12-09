@@ -54,6 +54,15 @@ struct SolarView: View {
 
                         monthlyChart(result)
 
+                        Divider()
+
+                        PVGISView(
+
+                            place: place,
+
+                            installedPower: result.installedPower
+                        )
+                        .id(result.installedPower)
                     } else if let error = viewModel.calculationError {
 
                         Label(
