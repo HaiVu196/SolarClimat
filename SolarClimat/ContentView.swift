@@ -7,6 +7,7 @@
 
 
 
+
 import SwiftUI
 
 struct ContentView: View {
@@ -15,16 +16,22 @@ struct ContentView: View {
 
         TabView {
 
-            FeatureView(title: "Climat")
-                .tabItem {
-                    Label(
-                        "Climat",
-                        systemImage: "thermometer"
-                    )
-                }
+            FeatureView(title: "Climat") { place in
+
+                ClimateView(place: place)
+                    .id(place)
+            }
+            .tabItem {
+
+                Label(
+                    "Climat",
+                    systemImage: "thermometer"
+                )
+            }
 
             FeatureView(title: "Solaire")
                 .tabItem {
+
                     Label(
                         "Solaire",
                         systemImage: "sun.max.fill"
@@ -33,6 +40,7 @@ struct ContentView: View {
 
             FeatureView(title: "Rentabilité")
                 .tabItem {
+
                     Label(
                         "Rentabilité",
                         systemImage: "chart.line.uptrend.xyaxis"
@@ -41,6 +49,7 @@ struct ContentView: View {
 
             FeatureView(title: "Incendies")
                 .tabItem {
+
                     Label(
                         "Incendies",
                         systemImage: "flame.fill"

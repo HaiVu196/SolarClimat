@@ -9,14 +9,23 @@
 
 import SwiftUI
 
-struct FeatureView: View {
+struct FeatureView<FeatureContent: View>: View {
 
     let title: String
+    let featureContent: (Place) -> FeatureContent
+    init(
+            title: String,
+            @ViewBuilder featureContent: @escaping (Place) -> FeatureContent
+        ) {
 
+            self.title = title
+
+            self.featureContent = featureContent
+        }
     @Environment(AppState.self) private var appState
 
     @State private var activeSheet: Sheet?
-
+    
     private enum Sheet: String, Identifiable {
 
         case search
@@ -90,7 +99,8 @@ struct FeatureView: View {
                         }
                         
                         Spacer()
-                        
+                        featureContent(place)
+
                     } else {
                         
                         ContentUnavailableView(
@@ -202,7 +212,16 @@ struct FeatureView: View {
         }
     }
 }
+extension FeatureView where FeatureContent == EmptyView {
 
+    init(title: String) {
+
+        self.init(title: title) { _ in
+
+            EmptyView()
+        }
+    }
+}
 #Preview {
     FeatureView(title: "Climat")
         .environment(AppState())
