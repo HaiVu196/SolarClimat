@@ -147,11 +147,18 @@ final class FireViewModel {
 
             // 3. Construction du résultat
 
+            let mapDetections = FireCalculator.mapSample(
+                from: searchResult.detections,
+                strongest: statistics.strongestDetection
+            )
+
             let analysis = FireAnalysis(
 
                 searchResult: searchResult,
 
                 statistics: statistics,
+
+                mapDetections: mapDetections,
 
                 startDate: start,
 

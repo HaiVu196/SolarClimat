@@ -7,11 +7,15 @@
 
 import Foundation
 
-struct FireAnalysis {
+struct FireAnalysis: Identifiable {
+
+    let id = UUID()
 
     let searchResult: FireSearchResult
 
     let statistics: FireStatistics
+
+    let mapDetections: [FireDetection]
 
     let startDate: Date
 

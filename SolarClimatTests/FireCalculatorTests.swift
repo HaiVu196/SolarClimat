@@ -304,4 +304,52 @@ final class FireCalculatorTests: XCTestCase {
             )
         )
     }
+    
+    func testMapSampleKeepsStrongestDetection() throws {
+
+        let detections = try sampleDetections()
+
+        let statistics = try calculateSample()
+
+        let strongest = try XCTUnwrap(
+            statistics.strongestDetection
+        )
+
+        let sample = FireCalculator.mapSample(
+
+            from: detections,
+
+            strongest: strongest,
+
+            limit: 3
+        )
+
+        XCTAssertEqual(sample.count, 3)
+
+        XCTAssertTrue(
+
+            sample.contains {
+                $0.id == strongest.id
+            }
+        )
+    }
+
+    func testMapSampleBelowLimit() throws {
+
+        let detections = try sampleDetections()
+
+        let sample = FireCalculator.mapSample(
+
+            from: detections,
+
+            strongest: nil,
+
+            limit: 300
+        )
+
+        XCTAssertEqual(
+            sample.count,
+            detections.count
+        )
+    }
 }

@@ -221,3 +221,53 @@ struct FireCalculator {
         }
     }
 }
+extension FireCalculator {
+
+    static func mapSample(
+        from detections: [FireDetection],
+        strongest: FireDetection?,
+        limit: Int = 300
+    ) -> [FireDetection] {
+
+        guard limit > 0 else {
+            return []
+        }
+
+        guard detections.count > limit else {
+            return detections
+        }
+
+        if limit == 1 {
+
+            return Array(
+                [strongest ?? detections[0]]
+            )
+        }
+
+        // Échantillonnage sur toute la liste
+
+        var sample = (0..<limit).map { index in
+
+            let position = Int(
+                Double(index)
+                * Double(detections.count - 1)
+                / Double(limit - 1)
+            )
+
+            return detections[position]
+        }
+
+        // Conserver la détection la plus intense
+
+        if let strongest,
+
+           !sample.contains(where: {
+               $0.id == strongest.id
+           }) {
+
+            sample[limit - 1] = strongest
+        }
+
+        return sample
+    }
+}

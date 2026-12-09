@@ -57,14 +57,19 @@ struct ContentView: View {
                 )
             }
 
-            FeatureView(title: "Incendies")
-                .tabItem {
+            FeatureView(title: "Incendies") { place in
 
-                    Label(
-                        "Incendies",
-                        systemImage: "flame.fill"
-                    )
-                }
+                FireView(place: place)
+                    .id(place)
+
+            }
+            .tabItem {
+
+                Label(
+                    "Incendies",
+                    systemImage: "flame.fill"
+                )
+            }
         }
         .tint(.green)
         
