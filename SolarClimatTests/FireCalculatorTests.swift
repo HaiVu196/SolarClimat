@@ -1,0 +1,307 @@
+//
+//  FireCalculatorTests.swift
+//  SolarClimat
+//
+//  Created by tplocal on 09/12/2026.
+//
+
+
+import Foundation
+import XCTest
+
+@testable import SolarClimat
+
+final class FireCalculatorTests: XCTestCase {
+
+    private func date(
+        _ value: String
+    ) throws -> Date {
+
+        try XCTUnwrap(
+            FIRMSDate.parse(value)
+        )
+    }
+
+    private func makeDetection(
+        day: String,
+        time: String = "12:00",
+        frp: Double?,
+        confidence: String = "n"
+    ) throws -> FireDetection {
+
+        FireDetection(
+
+            latitude: 44.8378,
+
+            longitude: -0.5792,
+
+            acquisitionDate: try date(day),
+
+            acquisitionTime: time,
+
+            satellite: "N20",
+
+            confidence: confidence,
+
+            frp: frp,
+
+            dayNight: "D",
+
+            source: .sp
+        )
+    }
+
+    private func sampleDetections()
+        throws -> [FireDetection] {
+
+        [
+
+            try makeDetection(
+                day: "2026-07-01",
+                frp: 12.5
+            ),
+
+            try makeDetection(
+                day: "2026-07-01",
+                frp: 18.6
+            ),
+
+            try makeDetection(
+                day: "2026-07-02",
+                frp: 8.2,
+                confidence: "l"
+            ),
+
+            try makeDetection(
+                day: "2026-07-04",
+                frp: 32.4,
+                confidence: "h"
+            ),
+
+            try makeDetection(
+                day: "2026-07-04",
+                frp: 54.2,
+                confidence: "h"
+            ),
+
+            try makeDetection(
+                day: "2026-07-04",
+                frp: 21.3
+            )
+        ]
+    }
+
+    private func calculateSample()
+        throws -> FireStatistics {
+
+        try FireCalculator.calculate(
+
+            detections: sampleDetections(),
+
+            startDate: date("2026-07-01"),
+
+            endDate: date("2026-07-05")
+        )
+    }
+
+    // MARK: - Nombre total
+
+    func testTotalDetections() throws {
+
+        let result = try calculateSample()
+
+        XCTAssertEqual(
+            result.totalDetections,
+            6
+        )
+    }
+
+    // MARK: - Détections par jour
+
+    func testDailyCounts() throws {
+
+        let result = try calculateSample()
+
+        XCTAssertEqual(
+
+            result.dailyCounts.map(\.count),
+
+            [2, 1, 0, 3, 0]
+        )
+
+        XCTAssertEqual(result.totalDays, 5)
+
+        XCTAssertEqual(result.activeDays, 3)
+    }
+
+    // MARK: - Jour le plus actif
+
+    func testMostActiveDay() throws {
+
+        let result = try calculateSample()
+
+        let day = try XCTUnwrap(
+            result.mostActiveDay
+        )
+
+        XCTAssertEqual(day.count, 3)
+
+        XCTAssertEqual(
+
+            FIRMSDate.format(day.date),
+
+            "2026-07-04"
+        )
+    }
+
+    // MARK: - Puissance radiative maximale
+
+    func testMaximumFRP() throws {
+
+        let result = try calculateSample()
+
+        XCTAssertEqual(
+
+            try XCTUnwrap(result.maximumFRP),
+
+            54.2,
+
+            accuracy: 0.001
+        )
+    }
+
+    // MARK: - Confiance
+
+    func testConfidenceCounts() throws {
+
+        let result = try calculateSample()
+
+        let low = try XCTUnwrap(
+
+            result.confidenceCounts.first {
+                $0.level == .low
+            }
+        )
+
+        let nominal = try XCTUnwrap(
+
+            result.confidenceCounts.first {
+                $0.level == .nominal
+            }
+        )
+
+        let high = try XCTUnwrap(
+
+            result.confidenceCounts.first {
+                $0.level == .high
+            }
+        )
+
+        XCTAssertEqual(low.count, 1)
+
+        XCTAssertEqual(nominal.count, 3)
+
+        XCTAssertEqual(high.count, 2)
+
+        XCTAssertEqual(
+            nominal.fraction,
+            0.5,
+            accuracy: 0.001
+        )
+    }
+
+    // MARK: - Aucune détection
+
+    func testEmptyDetections() throws {
+
+        let result = try FireCalculator.calculate(
+
+            detections: [],
+
+            startDate: date("2026-07-01"),
+
+            endDate: date("2026-07-05")
+        )
+
+        XCTAssertEqual(result.totalDetections, 0)
+
+        XCTAssertEqual(result.activeDays, 0)
+
+        XCTAssertNil(result.mostActiveDay)
+
+        XCTAssertNil(result.maximumFRP)
+
+        XCTAssertEqual(
+            result.dailyCounts.map(\.count),
+            [0, 0, 0, 0, 0]
+        )
+    }
+
+    // MARK: - FRP manquante
+
+    func testMissingFRP() throws {
+
+        let detections = [
+
+            try makeDetection(
+                day: "2026-07-01",
+                frp: nil
+            )
+        ]
+
+        let result = try FireCalculator.calculate(
+
+            detections: detections,
+
+            startDate: date("2026-07-01"),
+
+            endDate: date("2026-07-01")
+        )
+
+        XCTAssertEqual(result.totalDetections, 1)
+
+        XCTAssertNil(result.maximumFRP)
+    }
+
+    // MARK: - Période invalide
+
+    func testInvalidPeriod() throws {
+
+        XCTAssertThrowsError(
+
+            try FireCalculator.calculate(
+
+                detections: [],
+
+                startDate: date("2026-07-05"),
+
+                endDate: date("2026-07-01")
+            )
+        )
+    }
+
+    // MARK: - Détection hors période
+
+    func testDetectionOutsidePeriod() throws {
+
+        let detections = [
+
+            try makeDetection(
+                day: "2026-07-10",
+                frp: 20
+            )
+        ]
+
+        XCTAssertThrowsError(
+
+            try FireCalculator.calculate(
+
+                detections: detections,
+
+                startDate: date("2026-07-01"),
+
+                endDate: date("2026-07-05")
+            )
+        )
+    }
+}
