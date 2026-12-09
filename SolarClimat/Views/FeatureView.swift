@@ -32,6 +32,7 @@ struct FeatureView<FeatureContent: View>: View {
         case map
         case favorites
         case favoriteName
+        case comparison
 
         var id: String { rawValue }
     }
@@ -143,6 +144,29 @@ struct FeatureView<FeatureContent: View>: View {
                         } label: {
                             Label("Carte", systemImage: "map")
                         }
+                        Divider()
+
+                        Button {
+
+                            if appState.comparisonViewModel.firstPlace == nil,
+
+                               let place = appState.selectedPlace {
+
+                                appState.comparisonViewModel.select(
+                                    place,
+                                    for: .a
+                                )
+                            }
+
+                            activeSheet = .comparison
+
+                        } label: {
+
+                            Label(
+                                "Comparer deux lieux",
+                                systemImage: "arrow.left.arrow.right"
+                            )
+                        }
 
                     } label: {
                         Image(systemName: "line.3.horizontal")
@@ -207,6 +231,11 @@ struct FeatureView<FeatureContent: View>: View {
 
                         FavoriteNameView(place: place)
                     }
+                case .comparison:
+
+                    ComparisonView(
+                        viewModel: appState.comparisonViewModel
+                    )
                 }
             }
         }

@@ -12,6 +12,7 @@ import UIKit
 
 struct MapPickerView: View {
     let onBack: (() -> Void)?
+    let onConfirm: ((Place) -> Void)?
     @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
 
@@ -25,10 +26,13 @@ struct MapPickerView: View {
 
     init(
         initialPlace: Place? = nil,
-        onBack: (() -> Void)? = nil
+        onBack: (() -> Void)? = nil,
+        onConfirm: ((Place) -> Void)? = nil
     ) {
 
         self.onBack = onBack
+
+        self.onConfirm = onConfirm
 
         _draftPlace = State(initialValue: initialPlace)
     }
@@ -127,7 +131,15 @@ struct MapPickerView: View {
 
                 Button {
                     if let place = draftPlace {
-                        appState.selectPlace(place)
+                        if let onConfirm {
+
+                            onConfirm(place)
+
+                        } else {
+
+                            appState.selectPlace(place)
+                        }
+
                         dismiss()
                     }
                 } label: {

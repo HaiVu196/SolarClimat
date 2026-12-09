@@ -15,9 +15,9 @@ final class AppState {
     var selectedPlace: Place?
     var solarInstallation = SolarInstallation()
     var profitabilitySettings = ProfitabilitySettings()
+    let comparisonViewModel = ComparisonViewModel()
     private(set) var favorites: [Place] = []
     private(set) var recentPlaces: [Place] = []
-
     private let recentPlacesKey = "recentPlaces"
     private let favoritesKey = "favoritePlaces"
 
