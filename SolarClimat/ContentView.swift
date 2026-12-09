@@ -43,14 +43,19 @@ struct ContentView: View {
                 )
             }
 
-            FeatureView(title: "Rentabilité")
-                .tabItem {
+            FeatureView(title: "Rentabilité") { place in
 
-                    Label(
-                        "Rentabilité",
-                        systemImage: "chart.line.uptrend.xyaxis"
-                    )
-                }
+                ProfitabilityView(place: place)
+                    .id(place)
+
+            }
+            .tabItem {
+
+                Label(
+                    "Rentabilité",
+                    systemImage: "chart.line.uptrend.xyaxis"
+                )
+            }
 
             FeatureView(title: "Incendies")
                 .tabItem {

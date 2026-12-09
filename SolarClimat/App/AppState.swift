@@ -14,6 +14,7 @@ import Observation
 final class AppState {
     var selectedPlace: Place?
     var solarInstallation = SolarInstallation()
+    var profitabilitySettings = ProfitabilitySettings()
     private(set) var favorites: [Place] = []
     private(set) var recentPlaces: [Place] = []
 
