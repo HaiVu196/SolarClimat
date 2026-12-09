@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct FireDataAvailability: Codable, Hashable {
+struct FireDataAvailability: Codable, Hashable, Sendable {
 
     let source: FireSource
 

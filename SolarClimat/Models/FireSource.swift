@@ -7,7 +7,7 @@
 
 import Foundation
 
-enum FireSource: String, Codable, Hashable, CaseIterable {
+enum FireSource: String, Codable, Hashable, CaseIterable, Sendable {
 
     case nrt = "VIIRS_NOAA20_NRT"
 

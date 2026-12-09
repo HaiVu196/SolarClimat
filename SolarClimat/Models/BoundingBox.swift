@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct BoundingBox: Codable, Hashable {
+struct BoundingBox: Codable, Hashable, Sendable{
 
     let west: Double
     let south: Double

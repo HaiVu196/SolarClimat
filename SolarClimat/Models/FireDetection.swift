@@ -9,7 +9,7 @@
 import Foundation
 import CoreLocation
 
-struct FireDetection: Identifiable, Codable, Hashable {
+struct FireDetection: Identifiable, Codable, Hashable, Sendable {
 
     var id = UUID()
 
