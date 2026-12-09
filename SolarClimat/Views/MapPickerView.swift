@@ -11,11 +11,15 @@ import MapKit
 import UIKit
 
 struct MapPickerView: View {
+    
     let onBack: (() -> Void)?
     let onConfirm: ((Place) -> Void)?
     @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
+    @State private var mapPlaceViewModel = MapPlaceViewModel()
 
+    @State private var pendingConfirmation: Place?
+    
     @State private var draftPlace: Place?
     
     @State private var locationViewModel = LocationViewModel()
@@ -106,11 +110,13 @@ struct MapPickerView: View {
                 }
 
 
+                
                 if let place = draftPlace {
 
                     GroupBox("Coordonnées GPS") {
 
                         VStack(alignment: .leading, spacing: 8) {
+
                             Text(place.name)
                                 .font(.headline)
 
@@ -129,40 +135,97 @@ struct MapPickerView: View {
                     }
                 }
 
-                Button {
+                if pendingConfirmation != nil {
+
+                    ProgressView("Identification du lieu...")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+
+                Button(action: {
+
                     if let place = draftPlace {
-                        if let onConfirm {
-
-                            onConfirm(place)
-
-                        } else {
-
-                            appState.selectPlace(place)
-                        }
-
-                        dismiss()
+                        pendingConfirmation = place
                     }
-                } label: {
+
+                }, label: {
+
                     Label(
                         "Choisir ce lieu",
                         systemImage: "checkmark.circle.fill"
                     )
                     .frame(maxWidth: .infinity)
-                }
+
+                })
                 .buttonStyle(.borderedProminent)
-                .disabled(draftPlace == nil)
-            }
+                .disabled(
+                    draftPlace == nil || pendingConfirmation != nil
+                )
+
+                }
             .padding()
             .navigationTitle("Carte")
             .navigationBarTitleDisplayMode(.inline)
+            
             .onChange(of: locationViewModel.place) { _, newPlace in
 
                 if let newPlace {
 
                     draftPlace = newPlace
+
                     gpsCenter = newPlace
                 }
             }
+
+            // MARK: - Géocodage inverse
+
+            .task(id: pendingConfirmation?.id) {
+
+                guard let place = pendingConfirmation else {
+                    return
+                }
+
+                do {
+
+                    let resolvedPlace =
+                        try await mapPlaceViewModel.resolvePlace(place)
+
+                    try Task.checkCancellation()
+
+                    guard pendingConfirmation?.id == place.id,
+
+                          draftPlace?.id == place.id else {
+
+                        return
+                    }
+
+                    if let onConfirm {
+
+                        onConfirm(resolvedPlace)
+
+                    } else {
+
+                        appState.selectPlace(resolvedPlace)
+                    }
+
+                    pendingConfirmation = nil
+
+                    dismiss()
+
+                } catch {
+
+                    if pendingConfirmation?.id == place.id {
+
+                        pendingConfirmation = nil
+                    }
+                }
+            }
+            .onChange(of: draftPlace?.id) { _, _ in
+
+                pendingConfirmation = nil
+            }
+
+            
             .toolbar {
 
                 if let onBack {
