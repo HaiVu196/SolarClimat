@@ -6,6 +6,10 @@
 	objectVersion = 110;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		3BC7BA7130C9D0EE00AF0B9F /* Config.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 3BC7BA7030C9D0EE00AF0B9F /* Config.xcconfig */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		3BC7906130C84E22008A99B8 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -27,11 +31,25 @@
 		3BC7905330C84E1F008A99B8 /* SolarClimat.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SolarClimat.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3BC7906030C84E22008A99B8 /* SolarClimatTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SolarClimatTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3BC7906A30C84E22008A99B8 /* SolarClimatUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SolarClimatUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		3BC7BA7030C9D0EE00AF0B9F /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		3BC7BA7330C9D17400AF0B9F /* Exceptions for "SolarClimat" folder in "SolarClimat" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 3BC7905230C84E1F008A99B8 /* SolarClimat */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		3BC7905530C84E1F008A99B8 /* SolarClimat */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				3BC7BA7330C9D17400AF0B9F /* Exceptions for "SolarClimat" folder in "SolarClimat" target */,
+			);
 			path = SolarClimat;
 			sourceTree = "<group>";
 		};
@@ -72,6 +90,7 @@
 				3BC7905530C84E1F008A99B8 /* SolarClimat */,
 				3BC7906330C84E22008A99B8 /* SolarClimatTests */,
 				3BC7906D30C84E22008A99B8 /* SolarClimatUITests */,
+				3BC7BA7030C9D0EE00AF0B9F /* Config.xcconfig */,
 				3BC7905430C84E1F008A99B8 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -155,7 +174,7 @@
 		3BC7904B30C84E1F008A99B8 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
-				BuildIndependentTargetsInParallel = 1;
+				BuildIndependentTargetsInParallel = YES;
 				LastSwiftUpdateCheck = 2700;
 				LastUpgradeCheck = 2700;
 				TargetAttributes = {
@@ -197,6 +216,7 @@
 		3BC7905130C84E1F008A99B8 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			files = (
+				3BC7BA7130C9D0EE00AF0B9F /* Config.xcconfig in Resources */,
 			);
 		};
 		3BC7905E30C84E22008A99B8 /* Resources */ = {
@@ -245,6 +265,7 @@
 /* Begin XCBuildConfiguration section */
 		3BC7907030C84E22008A99B8 /* Debug configuration for PBXProject "SolarClimat" */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 3BC7BA7030C9D0EE00AF0B9F /* Config.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -308,6 +329,7 @@
 		};
 		3BC7907130C84E22008A99B8 /* Release configuration for PBXProject "SolarClimat" */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 3BC7BA7030C9D0EE00AF0B9F /* Config.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -371,6 +393,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = SolarClimat/Info.plist;
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "SolarClimat utilise votre position pour analyser le climat de votre région";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -404,6 +427,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = SolarClimat/Info.plist;
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "SolarClimat utilise votre position pour analyser le climat de votre région";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;

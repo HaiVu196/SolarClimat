@@ -1,0 +1,14 @@
+//
+//  Config.xcconfig
+//  SolarClimat
+//
+//  Created by tplocal on 09/12/2026.
+//
+
+// Configuration settings file format documentation can be found at:
+// https://developer.apple.com/documentation/xcode/adding-a-build-configuration-file-to-your-project
+// Configuration NASA FIRMS
+
+FIRMS_MAP_KEY =
+
+#include? "Secrets.xcconfig"
