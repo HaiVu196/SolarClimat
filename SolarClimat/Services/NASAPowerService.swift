@@ -182,3 +182,147 @@ final class NASAPowerService {
         return temperatures
     }
 }
+extension NASAPowerService {
+
+    enum SolarServiceError: LocalizedError {
+
+        case missingIrradiation
+
+        case missingMonth(String)
+
+        var errorDescription: String? {
+
+            switch self {
+
+            case .missingIrradiation:
+                return "Aucune donnée d’ensoleillement disponible."
+
+            case .missingMonth(let month):
+                return "Données solaires indisponibles pour \(month)."
+            }
+        }
+    }
+
+    // MARK: - Ensoleillement mensuel
+
+    func fetchMonthlyIrradiation(
+        for place: Place
+    ) async throws -> SolarResource {
+
+        // 1. Construction de l'URL
+
+        var components = URLComponents(
+            string: "https://power.larc.nasa.gov/api/temporal/climatology/point"
+        )
+
+        components?.queryItems = [
+
+            URLQueryItem(
+                name: "parameters",
+                value: "ALLSKY_SFC_SW_DWN"
+            ),
+
+            URLQueryItem(
+                name: "community",
+                value: "RE"
+            ),
+
+            URLQueryItem(
+                name: "latitude",
+                value: String(place.latitude)
+            ),
+
+            URLQueryItem(
+                name: "longitude",
+                value: String(place.longitude)
+            ),
+
+            URLQueryItem(
+                name: "format",
+                value: "JSON"
+            )
+        ]
+
+        guard let url = components?.url else {
+            throw ServiceError.invalidURL
+        }
+
+        // 2. Appel réseau
+
+        let (data, response) = try await session.data(
+            from: url
+        )
+
+        guard let httpResponse =
+                response as? HTTPURLResponse else {
+
+            throw ServiceError.invalidResponse
+        }
+
+        guard (200...299).contains(
+            httpResponse.statusCode
+        ) else {
+
+            throw ServiceError.httpError(
+                httpResponse.statusCode
+            )
+        }
+
+        // 3. Décodage JSON
+
+        let result = try JSONDecoder().decode(
+            NASAPowerResponse.self,
+            from: data
+        )
+
+        guard let values = result.properties
+            .parameter["ALLSKY_SFC_SW_DWN"] else {
+
+            throw SolarServiceError.missingIrradiation
+        }
+
+        // 4. Extraction des 12 mois
+
+        let monthKeys = [
+
+            "JAN", "FEB", "MAR", "APR",
+
+            "MAY", "JUN", "JUL", "AUG",
+
+            "SEP", "OCT", "NOV", "DEC"
+        ]
+
+        var months: [MonthlyIrradiation] = []
+
+        for (index, key) in monthKeys.enumerated() {
+
+            guard let irradiation = values[key],
+
+                  irradiation != result.header.fillValue,
+
+                  irradiation.isFinite,
+
+                  irradiation >= 0 else {
+
+                throw SolarServiceError.missingMonth(key)
+            }
+
+            months.append(
+
+                MonthlyIrradiation(
+
+                    month: index + 1,
+
+                    dailyIrradiation: irradiation
+                )
+            )
+        }
+
+        return SolarResource(
+
+            months: months,
+
+            period: result.header.range
+        )
+    }
+}

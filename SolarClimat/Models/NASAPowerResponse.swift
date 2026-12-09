@@ -6,11 +6,13 @@
 //
 
 
+
 import Foundation
 
 struct NASAPowerResponse: Codable {
 
     let properties: Properties
+
     let header: Header
 
     struct Properties: Codable {
@@ -22,9 +24,14 @@ struct NASAPowerResponse: Codable {
 
         let fillValue: Double
 
+        let range: String?
+
         enum CodingKeys: String, CodingKey {
 
             case fillValue = "fill_value"
+
+            case range
         }
     }
 }
+

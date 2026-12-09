@@ -29,14 +29,19 @@ struct ContentView: View {
                 )
             }
 
-            FeatureView(title: "Solaire")
-                .tabItem {
+            FeatureView(title: "Solaire") { place in
 
-                    Label(
-                        "Solaire",
-                        systemImage: "sun.max.fill"
-                    )
-                }
+                SolarView(place: place)
+                    .id(place)
+
+            }
+            .tabItem {
+
+                Label(
+                    "Solaire",
+                    systemImage: "sun.max.fill"
+                )
+            }
 
             FeatureView(title: "Rentabilité")
                 .tabItem {

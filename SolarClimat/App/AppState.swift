@@ -13,6 +13,7 @@ import Observation
 @Observable
 final class AppState {
     var selectedPlace: Place?
+    var solarInstallation = SolarInstallation()
     private(set) var favorites: [Place] = []
     private(set) var recentPlaces: [Place] = []
 
