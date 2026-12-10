@@ -36,6 +36,7 @@ final class LocationViewModel: NSObject,
 
     
     func requestPosition() {
+        errorMessage = nil
 
         guard !isLoading else { return }
 
@@ -137,6 +138,7 @@ final class LocationViewModel: NSObject,
 
                 return
             }
+            self.errorMessage = nil
 
             let latitude = location.coordinate.latitude
             let longitude = location.coordinate.longitude
@@ -154,12 +156,22 @@ final class LocationViewModel: NSObject,
         _ manager: CLLocationManager,
         didFailWithError error: Error
     ) {
+        let message: String
 
-        let message = error.localizedDescription
+        if let clError = error as? CLError,
+           clError.code == .locationUnknown {
+
+            message = "Position temporairement indisponible. Réessayez."
+
+        } else {
+
+            message = error.localizedDescription
+        }
 
         MainActor.assumeIsolated {
 
             self.isLoading = false
+
             self.errorMessage = message
         }
     }
